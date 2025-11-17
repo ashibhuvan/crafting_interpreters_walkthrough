@@ -22,7 +22,7 @@ class Scanner {
         return tokens;
     }
 
-      private void scanToken() {
+    private void scanToken() {
           char c = advance();
           switch (c) {
                 case '(': addToken(LEFT_PAREN); break;
@@ -35,9 +35,37 @@ class Scanner {
                 case '+': addToken(PLUS); break;
                 case ';': addToken(SEMICOLON); break;
                 case '*': addToken(STAR); break; 
-          }
-        }
+				case '!':
+					addToken(match('=') ? BANG_EQUAL : BANG);
+					break;
+			  	case '=':
+					addToken(match('=') ? EQUAL_EQUAL : EQUAL);
+					break;
+			  	case '<':
+					addToken(match('=') ? LESS_EQUAL : LESS);
+					break;
+			  	case '>':
+					addToken(match('=') ? GREATER_EQUAL : GREATER);
+				case '/':
+					if (match('/') {
+						while(peek() != '\n' && !isAtEnd()) advance();
+					} else {
+						addToken(SLASH);
+					}
+                case ' ':
+                case '\r\':
+                case '\t':
+                    break;
 
+                case '\n':
+                    line++;
+                    break;
+                case '"': string(); break;
+               default:
+                   Lox.error("unexpected char", line);
+                   break;
+	}
+	
     private boolean isAtEnd() {
         return current >= source.length();
     }
@@ -56,8 +84,41 @@ class Scanner {
           tokens.add(new Token(type, text, literal, line));
     }
 
+	
+	private boolean match(char expected) {
+		if (isAtEnd()) return false;
+        if (source.charAt(current) != expected) return false;
 
-
+        current++;
+        return true;
+	}
     
+
+    private char peek() {
+        if (isAtEnd()) return '\0';
+        reutrn source.charAt(current);
+    }
+
+    private void string() {
+
+        while(peek() != '"' && !isAtEnd()) {
+
+            if (peek() == '\n') line++;
+            advance();
+        }
+
+        if (isAtEnd()) {
+            Lox.error(line, "Unterminated String");
+        }
+
+        advance();
+        
+
+
+    }
+
+
+
+
 
 }
